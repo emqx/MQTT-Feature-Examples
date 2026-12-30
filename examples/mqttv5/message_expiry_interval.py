@@ -1,3 +1,4 @@
+import secrets
 import time
 import utils
 
@@ -7,6 +8,11 @@ from paho.mqtt.properties import Properties
 
 HOST = "broker.emqx.io"
 PORT = 1883
+
+# broker.emqx.io gives each username its own topic space. Use this
+# username in every client that should exchange messages with this one.
+USERNAME = f"emqx-{secrets.token_hex(8)}"
+print(f"Username: {USERNAME}")
 
 def publish(client, topic, payload, properties):
     print("[Publish] Topic: %s, Payload: %s" % (topic, payload))
@@ -27,10 +33,12 @@ connect_properties.SessionExpiryInterval = 300
 b_client = mqtt.Client(b_clientid.encode("utf-8"), protocol = mqtt.MQTTv5)
 b_callback.register(b_client)
 
+a_client.username_pw_set(USERNAME)
 a_client.connect(host = HOST, port = PORT, clean_start = True)
 a_client.loop_start()
 response = a_callback.wait_connected()
 
+b_client.username_pw_set(USERNAME)
 b_client.connect(host = HOST, port = PORT, clean_start = True, properties = connect_properties)
 b_client.loop_start()
 response = b_callback.wait_connected()
@@ -58,6 +66,7 @@ b_callback.register(b_client)
 
 connect_properties = Properties(PacketTypes.CONNECT)
 connect_properties.SessionExpiryInterval = 0
+b_client.username_pw_set(USERNAME)
 b_client.connect(host = HOST, port = PORT, clean_start = False, properties = connect_properties)
 b_client.loop_start()
 response = b_callback.wait_connected()

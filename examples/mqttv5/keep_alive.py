@@ -1,3 +1,4 @@
+import secrets
 import utils
 
 import paho.mqtt.client as mqtt
@@ -8,6 +9,11 @@ from utils import print_in_progress, print_success, print_fail, highlight
 
 HOST = "broker.emqx.io"
 PORT = 1883
+
+# broker.emqx.io gives each username its own topic space. Use this
+# username in every client that should exchange messages with this one.
+USERNAME = f"emqx-{secrets.token_hex(8)}"
+print(f"Username: {USERNAME}")
 
 class ClientWithoutHeartbeat(mqtt.Client):
     def _send_pingreq(self):
@@ -29,6 +35,7 @@ def test_keep_alive(host, port, keepalive = 2):
     client = ClientWithoutHeartbeat(clientid.encode("utf-8"), protocol = mqtt.MQTTv5)
     callback.register(client)
 
+    client.username_pw_set(USERNAME)
     client.connect(host = host, port = port, clean_start = True, keepalive = keepalive)
     print_in_progress("Connecting to %s with Keep Alive = %s." % (highlight(host), highlight(keepalive)))
     client.loop_start()
@@ -58,6 +65,7 @@ def test_server_keep_alive(host, port):
     
     # 2 Hours
     keepalive = 2 * 60 * 60
+    client.username_pw_set(USERNAME)
     client.connect(host = host, port = port, clean_start = True, keepalive = keepalive)
     print_in_progress("Connecting to %s with Keep Alive = %s" % (highlight(host), highlight(keepalive)))
     client.loop_start()

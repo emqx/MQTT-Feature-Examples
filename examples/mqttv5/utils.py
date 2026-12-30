@@ -98,11 +98,12 @@ def random_clientid():
 def random_string(length = 8):
     return ''.join(random.sample(string.ascii_letters + string.digits, length))
 
-def clean_retained_message(host, port, topic = "#"):
+def clean_retained_message(host, port, topic = "#", username = None):
     callback = Callbacks()
     client = mqtt.Client("clean retained".encode("utf-8"), protocol = mqtt.MQTTv5)
     client.loop_start()
     callback.register(client)
+    client.username_pw_set(username)
     client.connect(host = host, port = port)
     client.loop_start()
     callback.wait_connected()

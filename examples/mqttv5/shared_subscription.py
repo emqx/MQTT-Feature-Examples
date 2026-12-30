@@ -1,3 +1,4 @@
+import secrets
 import time
 import utils
 
@@ -9,6 +10,11 @@ from utils import print_in_progress, print_success, print_fail, highlight
 
 HOST = "broker.emqx.io"
 PORT = 1883
+
+# broker.emqx.io gives each username its own topic space. Use this
+# username in every client that should exchange messages with this one.
+USERNAME = f"emqx-{secrets.token_hex(8)}"
+print(f"Username: {USERNAME}")
 
 def test_shared_subscription_in_mqtt5(host, port):
     callbacks = []
@@ -24,6 +30,7 @@ def test_shared_subscription_in_mqtt5(host, port):
         client = mqtt.Client(clientid.encode("utf-8"), protocol = mqtt.MQTTv5)
         callback.register(client)
 
+        client.username_pw_set(USERNAME)
         client.connect(host = host, port = port, clean_start = True)
         print_in_progress("Client %s connecting to %s" % (highlight(i), highlight(host)))
         client.loop_start()

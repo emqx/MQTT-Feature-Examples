@@ -1,3 +1,4 @@
+import secrets
 import utils
 
 import paho.mqtt.client as mqtt
@@ -8,6 +9,11 @@ from utils import print_in_progress, print_success, print_fail, highlight
 
 HOST = "broker.emqx.io"
 PORT = 1883
+
+# broker.emqx.io gives each username its own topic space. Use this
+# username in every client that should exchange messages with this one.
+USERNAME = f"emqx-{secrets.token_hex(8)}"
+print(f"Username: {USERNAME}")
 
 SUCCESS = "\033[1;32;40m\u2714\033[0m "
 FAIL = "\033[1;31;40m\u2718\033[0m "
@@ -21,6 +27,7 @@ def publish(client, topic, payload):
 def connect(client, callback, clean_start = True, session_expiry_interval = 0):
     properties = Properties(PacketTypes.CONNECT)
     properties.SessionExpiryInterval = session_expiry_interval
+    client.username_pw_set(USERNAME)
     client.connect(host = HOST, port = PORT, clean_start = clean_start, properties = properties)
     print_in_progress("Connecting to %s with Clean Start = %s, Session Expiry Interval = %s" %
         (highlight(HOST), highlight(clean_start), highlight(session_expiry_interval)))
