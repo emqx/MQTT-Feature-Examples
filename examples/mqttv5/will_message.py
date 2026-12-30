@@ -1,3 +1,4 @@
+import secrets
 import time
 import utils
 
@@ -10,6 +11,11 @@ from utils import print_in_progress, print_success, print_fail, highlight
 
 HOST = "broker.emqx.io"
 PORT = 1883
+
+# broker.emqx.io gives each username its own topic space. Use this
+# username in every client that should exchange messages with this one.
+USERNAME = f"emqx-{secrets.token_hex(8)}"
+print(f"Username: {USERNAME}")
 
 WILL_RECIPIENT = 3
 
@@ -35,6 +41,7 @@ def test_will_message(host, port):
         will_topics.append(will_topic)
 
     for i in range(0, 4):
+        clients[i].username_pw_set(USERNAME)
         clients[i].connect(host = host, port = port, clean_start = True)
         clients[i].loop_start()
         response = callbacks[i].wait_connected()

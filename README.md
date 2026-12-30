@@ -13,3 +13,7 @@ Each example can be run individually:
 ```
 python3 examples/mqttv5/subscription_identifier.py
 ```
+
+Each example connects to the public broker broker.emqx.io with a random username and prints it
+at start. broker.emqx.io gives each username its own topic space: to watch the messages of an
+example in another client, such as MQTTX, connect that client with the printed username.

@@ -1,4 +1,5 @@
 import json
+import secrets
 import utils
 
 import paho.mqtt.client as mqtt
@@ -7,6 +8,11 @@ from paho.mqtt.properties import Properties
 
 HOST = "broker.emqx.io"
 PORT = 1883
+
+# broker.emqx.io gives each username its own topic space. Use this
+# username in every client that should exchange messages with this one.
+USERNAME = f"emqx-{secrets.token_hex(8)}"
+print(f"Username: {USERNAME}")
 
 class Callbacks2(utils.Callbacks):
     def on_message(self, client, userdata, message):
@@ -36,6 +42,7 @@ clientid = utils.random_clientid()
 client = mqtt.Client(clientid.encode("utf-8"), protocol = mqtt.MQTTv5)
 callback.register(client)
 
+client.username_pw_set(USERNAME)
 client.connect(host = HOST, port = PORT, clean_start = True)
 client.loop_start()
 response = callback.wait_connected()

@@ -1,3 +1,4 @@
+import secrets
 import utils
 
 import paho.mqtt.client as mqtt
@@ -8,6 +9,11 @@ from utils import print_in_progress, print_success, print_fail, highlight
 
 HOST = "broker.emqx.io"
 PORT = 1883
+
+# broker.emqx.io gives each username its own topic space. Use this
+# username in every client that should exchange messages with this one.
+USERNAME = f"emqx-{secrets.token_hex(8)}"
+print(f"Username: {USERNAME}")
 
 REQUESTER = 0
 RESPONDER = 1
@@ -27,6 +33,7 @@ def test_request_and_response(host, port):
         client = mqtt.Client(clientid.encode("utf-8"), protocol = mqtt.MQTTv5)
         callback.register(client)
 
+        client.username_pw_set(USERNAME)
         client.connect(host = host, port = port, clean_start = True)
         client.loop_start()
         response = callback.wait_connected()
